@@ -83,7 +83,7 @@ export default function DownloadCard({ answers, aiResults, onDownloadRef }: Down
           },
           recommendedPlatforms: d.topPlatforms || [],
           platformReasons: {
-            [d.topPlatforms[0]]: `Recommended for your ${d.vibe || 'starter'} business selling to ${d.customer}`,
+            [d.topPlatforms[0]]: `Recommended for your ${d.vibeLabel || 'starter'} business selling to ${d.customer}`,
             [d.topPlatforms[1]]: `Secondary platform to expand reach beyond your primary audience`,
           },
           platformSetup: {

@@ -445,7 +445,7 @@ export async function generateBlueprintPDF(data: PDFData): Promise<Blob> {
   addPage('04', 'The Money Room');
 
   // Get smart pricing strategy based on product type
-  const pricingStrategy = getPricingStrategy(d.vibe, d.budget, data.product, d.customer);
+  const pricingStrategy = getPricingStrategy(d.vibeLabel, d.budget, data.product, d.customer);
 
   writeText(pricingStrategy.description, 10, 'bold', accent);
   y += 2;

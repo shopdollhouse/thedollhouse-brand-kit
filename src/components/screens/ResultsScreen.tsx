@@ -214,6 +214,7 @@ export default function ResultsScreen() {
   const { answers, aiResults, resetAll, setScreen, toggleTheme, questions } = useQuiz();
   const d = derive(answers);
   const { topPlatforms, social, priceHint, priceEntry, priceCore, pricePrem, mission, brandId, blockerNote, pillar2, launchPlan, w1Static, w2Static, staticScript, todayAction, promise, name, brand, aesthetic, customer, product, productDetails, audience, currentStatus, successGoal, urgency, vibe, themePreset, tierLabels, marketplaceIntro, productStrategy, monthPlans, executiveSummary, missionLine, setupStageNote, successGoalNote, blocker, budget, executionContent } = d;
+  const { vibeLabel, vibeKind: kind } = d;
 
   // Apply aesthetic-driven CSS-variable shifts (subtle, only on Results screen)
   useEffect(() => {
@@ -274,7 +275,35 @@ export default function ResultsScreen() {
           : 'clamp(46px, 6vw, 80px)';
   const firstPlatform = (aiResults?.recommendedPlatforms || topPlatforms)[0] || 'your platform';
   const firstSocial = (aiResults?.socialMedia?.recommended || social)[0] || social[0] || 'Instagram';
-  const beginnerOffer = vibe === 'Service / Events'
+  const beginnerOffer = kind === 'dropship'
+    ? {
+        title: `${product} Test Launch`,
+        deliverable: `A small store with 3 to 5 products for ${customer}, with honest delivery times and clear returns.${productDetails ? ` Build the store around: ${productDetails}.` : ''}`,
+        proof: 'Order a sample yourself and show it in real use. Add real photos or videos, not only supplier pictures.',
+        guarantee: 'Promise honest delivery times, fast replies, and an easy way to fix any problem.',
+      }
+    : kind === 'aiservice'
+    ? {
+        title: `${product} Pilot Setup`,
+        deliverable: `One small, clear AI setup for ${customer}: what you build, how long it takes, what they pay, and what support they get after it goes live.${productDetails ? ` Focus on: ${productDetails}.` : ''}`,
+        proof: 'Show a 2 minute demo or a recording of it working. After the pilot, ask for a written testimonial.',
+        guarantee: 'Promise the setup and the support. Never promise sales numbers or results you do not control.',
+      }
+    : kind === 'aiproduct'
+    ? {
+        title: `${product} Starter Pack`,
+        deliverable: `One small, edited pack made for ONE kind of buyer, such as ${customer}.${productDetails ? ` Use this angle: ${productDetails}.` : ''} Say clearly that AI helped make it and you edited it.`,
+        proof: 'Show 3 to 5 previews, a short screen recording of it in use, and one free sample.',
+        guarantee: 'Promise instant access, clear instructions and a clear license (personal or commercial).',
+      }
+    : kind === 'creator'
+    ? {
+        title: `${product} Starter Package`,
+        deliverable: `One to three short, honest videos for brands your audience trusts, or a first affiliate video with a clearly disclosed link.${productDetails ? ` Focus on: ${productDetails}.` : ''}`,
+        proof: 'Show 3 of your best videos in one simple portfolio link, plus one real review of a product you already use.',
+        guarantee: 'Promise a delivery date, one round of edits, and clear terms for how the video can be used.',
+      }
+    : vibe === 'Service / Events'
     ? {
         title: `${product} Starter Booking`,
         deliverable: `One clear service package for ${customer}: what happens, how long it takes, what they receive, and how to book.${productDetails ? ` Build around this detail: ${productDetails}.` : ''}`,
@@ -302,11 +331,11 @@ export default function ResultsScreen() {
         guarantee: 'Promise handmade care, clear delivery timing, and what happens if there is an issue.',
       };
   const firstSaleTarget = answers.budget === '$200+' ? '$250' : answers.budget === '$50–$200' ? '$150' : '$75';
-  const profileBio = `${product} for ${customer} | ${productDetails ? productDetails.slice(0, 42) : `${aesthetic.toLowerCase()} ${vibe.toLowerCase()}`} | Shop/Book: [link]`;
+  const profileBio = `${product} for ${customer} | ${productDetails ? productDetails.slice(0, 42) : `${aesthetic.toLowerCase()} ${vibeLabel.toLowerCase()}`} | Shop/Book: [link]`;
   const firstCaption = `I made ${product} for ${customer.toLowerCase()} who want ${productDetails || `something that feels ${aesthetic.toLowerCase()} without overthinking it`}. My first ${vibe === 'Service / Events' ? 'booking spots' : 'drop'} is live now on ${firstPlatform}. Comment "INFO" or tap the link to see it.`;
   const listingCopy = {
     title: `${beginnerOffer.title} for ${customer}`,
-    subtitle: `${aesthetic} ${vibe === 'Service / Events' ? 'booking' : vibe === 'Digital products' ? 'digital resource' : vibe === 'Curated / Resale' ? 'curated drop' : 'starter batch'} designed to help ${customer.toLowerCase()} get a clear, beautiful result without overthinking the next step.`,
+    subtitle: `${aesthetic} ${kind === 'dropship' ? 'store pick' : kind === 'aiservice' ? 'AI setup' : kind === 'creator' ? 'creator package' : kind === 'aiproduct' ? 'AI-made digital pack' : vibe === 'Service / Events' ? 'booking' : vibe === 'Digital products' ? 'digital resource' : vibe === 'Curated / Resale' ? 'curated drop' : 'starter batch'} designed to help ${customer.toLowerCase()} get a clear, beautiful result without overthinking the next step.`,
     description: [
       `Meet ${beginnerOffer.title}: a simple first offer built for ${customer.toLowerCase()} who want ${productDetails || `${product.toLowerCase()} that feels ${aesthetic.toLowerCase()}, useful, and easy to say yes to`}.`,
       `This is for you if you want ${d.salesScript.value.toLowerCase()} and you prefer a buying experience that feels clear, thoughtful, and beginner-friendly.`,
@@ -1067,7 +1096,7 @@ export default function ResultsScreen() {
           {/* WHY THIS PRODUCT — Expert explanation */}
           <div className="p-5 rounded-xl mb-4" style={{ background: 'rgba(var(--dh-accent-rgb), 0.08)', border: '1px solid rgba(var(--dh-accent-rgb), 0.25)', borderLeft: '3px solid var(--dh-accent)' }}>
             <p className="font-ui text-[9px] tracking-[3px] uppercase text-dh-accent-dark mb-2 font-medium">Why This Product</p>
-            <p className="font-body text-[13px] leading-[1.9] text-dh-text-mid font-light whitespace-pre-line">{getProductExplanation(product, vibe, customer, answers.budget || '', blocker)}</p>
+            <p className="font-body text-[13px] leading-[1.9] text-dh-text-mid font-light whitespace-pre-line">{getProductExplanation(product, vibeLabel, customer, answers.budget || '', blocker)}</p>
           </div>
 
           <div className="p-4 rounded-xl mb-3" style={{ background: 'rgba(var(--dh-accent-rgb), 0.04)', borderLeft: '2px solid rgba(var(--dh-accent-rgb), 0.25)' }}>
@@ -1110,15 +1139,15 @@ export default function ResultsScreen() {
           <ReasonTag>your budget was {budget || 'not locked yet'}, so pricing starts with a realistic first-sale target before scaling.</ReasonTag>
           {/* Dynamic Pricing Strategy */}
           {(() => {
-            const pricingStrategy = getPricingStrategy(vibe, answers.budget || '', product, customer);
+            const pricingStrategy = getPricingStrategy(vibeLabel, answers.budget || '', product, customer);
             return (
               <>
                 <p className="font-display italic text-[17px] leading-[1.85] text-dh-text-mid mb-5">{pricingStrategy.description}</p>
                 <div className="grid gap-3.5 mb-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
                   {[
                     { label: 'Entry', price: pricingStrategy.entry.split(' ')[0], desc: pricingStrategy.entry.split('(')[1]?.replace(')', '') || '', hi: false },
-                    { label: pricingStrategy.type === 'digital' ? 'Core Product' : pricingStrategy.type === 'service' ? 'Signature Package' : pricingStrategy.type === 'curated' ? 'The Edit' : pricingStrategy.type === 'lowcost-bundling' ? 'Core' : 'Signature', price: pricingStrategy.core.split(' ')[0], desc: pricingStrategy.core.split('(')[1]?.replace(')', '') || '', hi: true },
-                    { label: pricingStrategy.type === 'digital' ? 'Bundle' : pricingStrategy.type === 'service' ? 'White-Glove' : pricingStrategy.type === 'curated' ? 'One-of-One' : pricingStrategy.type === 'lowcost-bundling' ? 'Deluxe' : 'Premium', price: pricingStrategy.premium.split(' ')[0], desc: pricingStrategy.premium.split('(')[1]?.replace(')', '') || '', hi: false },
+                    { label: pricingStrategy.type === 'dropship' ? 'Hero Product' : pricingStrategy.type === 'aiservice' ? 'Setup + Monthly' : pricingStrategy.type === 'creator' ? 'Video Pack' : pricingStrategy.type === 'digital' ? 'Core Product' : pricingStrategy.type === 'service' ? 'Signature Package' : pricingStrategy.type === 'curated' ? 'The Edit' : pricingStrategy.type === 'lowcost-bundling' ? 'Core' : 'Signature', price: pricingStrategy.core.split(' ')[0], desc: pricingStrategy.core.split('(')[1]?.replace(')', '') || '', hi: true },
+                    { label: pricingStrategy.type === 'dropship' ? 'Bundle or Set' : pricingStrategy.type === 'aiservice' ? 'Full System' : pricingStrategy.type === 'creator' ? 'Pack + Rights' : pricingStrategy.type === 'digital' ? 'Bundle' : pricingStrategy.type === 'service' ? 'White-Glove' : pricingStrategy.type === 'curated' ? 'One-of-One' : pricingStrategy.type === 'lowcost-bundling' ? 'Deluxe' : 'Premium', price: pricingStrategy.premium.split(' ')[0], desc: pricingStrategy.premium.split('(')[1]?.replace(')', '') || '', hi: false },
                   ].map(tier => (
                     <div key={tier.label} className="p-6 rounded-[18px] text-center relative" style={{ background: tier.hi ? 'rgba(var(--dh-accent-rgb), 0.1)' : 'rgba(var(--dh-accent-rgb), 0.04)', border: tier.hi ? '1.5px solid var(--dh-accent-dark)' : '1px solid rgba(var(--dh-accent-rgb), 0.25)' }}>
                       {tier.hi && <p className="absolute -top-[11px] left-1/2 -translate-x-1/2 font-ui text-[8px] tracking-[3px] uppercase py-1 px-3 rounded-full whitespace-nowrap font-medium" style={{ background: 'var(--dh-accent-dark)', color: 'var(--dh-btn-text)' }}>Start Here ✦</p>}
@@ -1174,7 +1203,15 @@ export default function ResultsScreen() {
           <p className="font-ui text-[10px] tracking-[4px] uppercase text-dh-accent-dark mb-3.5 font-medium flex items-center gap-3">05 — The Social Room<span className="flex-1 h-px" style={{ background: 'rgba(var(--dh-accent-rgb), 0.25)' }} /></p>
           <ReasonTag>your audience is {audience.toLowerCase()}, so the social plan starts with trust-building before heavy selling.</ReasonTag>
           <p className="font-display italic text-[17px] leading-[1.85] text-dh-text-mid mb-4">
-            {vibe === 'Digital products'
+            {kind === 'dropship'
+              ? `${customer} find new products on short videos and save them. Your focus: videos that show the product solving one problem, and honest shipping information.`
+              : kind === 'aiservice'
+              ? `Owners trust people who show real work. Your focus: short demos, simple before and after stories, and helpful tips that make you the obvious person to ask.`
+              : kind === 'creator'
+              ? `Brands and followers both want honest, real content. Your focus: short natural videos, clear disclosure, and one niche so people remember you.`
+              : kind === 'aiproduct'
+              ? `${customer} discover digital downloads through saves and previews. Your focus: screen recordings of it in use, clear previews, and an honest note that AI helped make it.`
+              : vibe === 'Digital products'
               ? `${customer} discover digital products through social proof and content. Your focus: high-conversion landing pages, lead magnets, and content that builds trust before the click.`
               : vibe === 'Handmade / Physical'
               ? `${customer} buy handmade when they feel connected to the maker. Your focus: packaging storytelling, craft-process content, and imagery that shows the hands behind the product.`

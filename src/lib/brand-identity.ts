@@ -1,3 +1,5 @@
+import { baseVibe } from './vibe';
+
 export interface BrandIdentity {
   colours: { c: string; n: string; use: string; why: string }[];
   typo: string;
@@ -12,7 +14,8 @@ export interface BrandIdentity {
   premiumNote: string;
 }
 
-export function getBrandIdentity(aesthetic: string, vibe: string, budget: string, customer: string, product: string): BrandIdentity {
+export function getBrandIdentity(aesthetic: string, vibeInput: string, budget: string, customer: string, product: string): BrandIdentity {
+  const vibe = baseVibe(vibeInput);
   const isPremium = budget === '$200+';
   const isDigital = vibe === 'Digital products';
   const isService = vibe === 'Service / Events';

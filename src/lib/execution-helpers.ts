@@ -5,6 +5,15 @@
  * All content stored in local constants — zero-server by design
  */
 
+import { vibeKind, baseVibe } from './vibe';
+import {
+  NEW_FIRST_48_HOURS,
+  NEW_FIRST_SALE_SCRIPTS,
+  NEW_SALES_PAGE_OUTLINES,
+  NEW_REALITY_CHECKS,
+  type NewKind,
+} from './execution-new-types';
+
 // ── FIRST 48 HOURS ACTION PLANS (Hour-by-hour) ──
 export const FIRST_48_HOURS: Record<string, { day1: string[]; day2: string[] }> = {
   'Handmade / Physical': {
@@ -513,8 +522,12 @@ export function getExecutionContent(
   vibe: string,
   currentRoom: string
 ): ExecutionContent {
-  const nicheKey = niche === 'Handmade / Physical' ? 'Handmade / Physical' :
-                   niche === 'Digital products' ? 'Digital products' : 'Service / Events';
+  const kind = vibeKind(niche);
+  const newKind: NewKind | null =
+    kind === 'dropship' || kind === 'aiservice' || kind === 'aiproduct' || kind === 'creator' ? kind : null;
+  const base = baseVibe(niche);
+  const nicheKey = base === 'Handmade / Physical' ? 'Handmade / Physical' :
+                   base === 'Digital products' ? 'Digital products' : 'Service / Events';
 
   const vibeHooks = HOOKS_BY_VIBE[vibe] || HOOKS_BY_VIBE['Warm & earthy'];
   const roomSeq = ROOM_SEQUENCE[currentRoom] || {
@@ -524,15 +537,15 @@ export function getExecutionContent(
     action: 'Take the next step',
   };
 
-  const script = FIRST_SALE_SCRIPTS[nicheKey] || FIRST_SALE_SCRIPTS['Service / Events'];
-  const realityCheck = REALITY_CHECKS[nicheKey] || REALITY_CHECKS['Service / Events'];
+  const script = newKind ? NEW_FIRST_SALE_SCRIPTS[newKind] : (FIRST_SALE_SCRIPTS[nicheKey] || FIRST_SALE_SCRIPTS['Service / Events']);
+  const realityCheck = newKind ? NEW_REALITY_CHECKS[newKind] : (REALITY_CHECKS[nicheKey] || REALITY_CHECKS['Service / Events']);
 
   return {
-    first48Hours: FIRST_48_HOURS[nicheKey] || FIRST_48_HOURS['Service / Events'],
+    first48Hours: newKind ? NEW_FIRST_48_HOURS[newKind] : (FIRST_48_HOURS[nicheKey] || FIRST_48_HOURS['Service / Events']),
     firstSaleScript: script.script,
     firstSaleContext: script.context,
     hooks: vibeHooks,
-    salesPageOutline: SALES_PAGE_OUTLINES[nicheKey],
+    salesPageOutline: newKind ? NEW_SALES_PAGE_OUTLINES[newKind] : SALES_PAGE_OUTLINES[nicheKey],
     realityCheck,
     nextRoom: roomSeq.nextRoom,
     nextStepCopy: roomSeq.nextStepCopy,

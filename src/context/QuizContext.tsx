@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { VIBE_OPTIONS } from '@/lib/vibe';
 
 // ── Types ──
 export type ScreenId = 'gate' | 'welcome' | 'questions' | 'loading' | 'results' | 'success';
@@ -95,7 +96,7 @@ const QUESTIONS: Question[] = [
   { id: "product", type: "text", text: "What do you make, sell, or offer?", placeholder: "e.g. handmade candles, face painting, digital planners..." },
   { id: "productDetails", type: "text-optional", text: "Tell us one detail about what you sell so your plan feels custom.", placeholder: "e.g. sticker packs under $10, bridal face painting, Canva templates for salon owners, handmade candles for gifts...", skipLabel: "I'm not sure yet" },
   { id: "customer", type: "choice", text: "Who is your ideal customer?", options: ["Busy mums & women juggling everything", "Young women building their first brand", "Creative women who value aesthetics", "Men growing a side business or brand", "Small business owners & entrepreneurs", "People who love quality & beautiful things"], allowOther: true, otherPlaceholder: "e.g. lash techs who want prettier client forms" },
-  { id: "vibe", type: "choice", text: "What best describes your business type?", options: ["Handmade / Physical", "Digital products", "Service / Events", "Curated / Resale"], allowOther: true, otherPlaceholder: "e.g. coaching, rentals, subscription box, local classes" },
+  { id: "vibe", type: "choice", text: "What best describes your business type?", options: VIBE_OPTIONS, allowOther: true, otherPlaceholder: "e.g. rentals, subscription box, local classes, bookkeeping" },
   { id: "aesthetic", type: "choice", text: "What's the feeling you want your brand to give off?", options: ["Soft & feminine", "Bold & editorial", "Clean & minimal", "Warm & earthy", "Playful & colourful"], allowOther: true, otherPlaceholder: "e.g. luxury goth, Y2K glam, cozy maximalist" },
   { id: "sellType", type: "choice", text: "Do you prefer selling online, in person, or both?", options: ["Online", "In Person", "Both"] },
   { id: "audience", type: "choice", text: "Do you already have an audience or following?", options: ["Starting from zero", "A small following (under 1k)", "A decent audience (1k+)"] },

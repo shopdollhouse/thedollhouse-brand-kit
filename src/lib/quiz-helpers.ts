@@ -1,3 +1,4 @@
+import { vibeKind, baseVibe, type VibeKind } from './vibe';
 import { getBrandIdentity } from './brand-identity';
 import { getExecutionContent, ExecutionContent } from './execution-helpers';
 
@@ -132,10 +133,18 @@ export function getMonthlyDecisionTree(month: number): string {
 // ── Product recommendation explanation ──
 export function getProductExplanation(product: string, vibe: string, customer: string, budget: string, blocker: string): string {
   const budgetNote = budget === 'Higher' ? 'premium positioning allows' : 'lean production keeps';
+  const kind = vibeKind(vibe);
   const vibeNote =
-    vibe === 'Service / Events' ? 'transformative impact' :
-    vibe === 'Digital products' ? 'instant access' :
-    vibe === 'Handmade / Physical' ? 'handmade authenticity' :
+    kind === 'dropship' ? 'a clear problem solved for one niche' :
+    kind === 'aiservice' ? 'a solved business problem, not a tool' :
+    kind === 'aiproduct' ? 'your own taste on top of AI speed' :
+    kind === 'creator' ? 'real, honest recommendations' :
+    kind === 'courses' ? 'a clear transformation' :
+    kind === 'ebooks' ? 'fast, useful answers' :
+    kind === 'templates' ? 'a ready-to-use shortcut' :
+    baseVibe(vibe) === 'Service / Events' ? 'transformative impact' :
+    baseVibe(vibe) === 'Digital products' ? 'instant access' :
+    baseVibe(vibe) === 'Handmade / Physical' ? 'handmade authenticity' :
     'curated exclusivity';
 
   const blockerContext =
@@ -193,6 +202,10 @@ export function getPrioritizedQuickWins(topPlatforms: string[], social: string[]
 type BusinessModel = 'digital' | 'service' | 'curated' | 'physical';
 
 function inferBusinessModel(vibe: string, product = ''): BusinessModel {
+  const kind = vibeKind(vibe);
+  if (kind === 'templates' || kind === 'courses' || kind === 'ebooks' || kind === 'aiproduct') return 'digital';
+  if (kind === 'aiservice' || kind === 'creator' || kind === 'service') return 'service';
+  if (kind === 'dropship' || kind === 'curated') return 'curated';
   const text = `${vibe} ${product}`.toLowerCase();
   if (/(digital|template|planner|ebook|course|guide|download|notion|canva|preset|spreadsheet|workbook|prompt|membership)/.test(text)) return 'digital';
   if (/(service|event|coach|consult|booking|appointment|session|class|workshop|rental|party|face paint|makeup|hair|photo|design|done for you)/.test(text)) return 'service';
@@ -201,10 +214,33 @@ function inferBusinessModel(vibe: string, product = ''): BusinessModel {
 }
 
 // ── Derive platforms from answers ──
+const KIND_PLATFORMS: Partial<Record<VibeKind, string[]>> = {
+  dropship: ['Shopify', 'TikTok Shop'],
+  aiservice: ['LinkedIn', 'Google Business Profile'],
+  aiproduct: ['Etsy', 'Gumroad'],
+  creator: ['TikTok Shop Affiliate', 'Instagram'],
+  templates: ['Stan Store', 'Etsy'],
+  courses: ['Stan Store', 'Skool'],
+  ebooks: ['Amazon KDP', 'Gumroad'],
+};
+
+const KIND_SOCIAL: Partial<Record<VibeKind, string[]>> = {
+  dropship: ['TikTok', 'Instagram'],
+  aiservice: ['LinkedIn', 'Instagram'],
+  aiproduct: ['TikTok', 'Pinterest'],
+  creator: ['TikTok', 'Instagram'],
+  templates: ['Pinterest', 'TikTok'],
+  courses: ['Instagram', 'TikTok'],
+  ebooks: ['TikTok', 'Instagram'],
+};
+
 export function derivePlatforms(vibe: string, sellType: string, product = ''): string[] {
   const model = inferBusinessModel(vibe, product);
   const platforms: string[] = [];
-  if (sellType === 'Online' || sellType === 'Both') {
+  const kindPlatforms = KIND_PLATFORMS[vibeKind(vibe)];
+  if ((sellType === 'Online' || sellType === 'Both') && kindPlatforms) {
+    platforms.push(...kindPlatforms);
+  } else if (sellType === 'Online' || sellType === 'Both') {
     if (model === 'physical') platforms.push('Etsy', 'Instagram Shop');
     else if (model === 'digital') platforms.push('Stan Store', 'Gumroad');
     else if (model === 'service') platforms.push('Google Business Profile', 'Instagram');
@@ -217,6 +253,8 @@ export function derivePlatforms(vibe: string, sellType: string, product = ''): s
 export function deriveSocial(sellType: string, vibe: string, product = ''): string[] {
   const model = inferBusinessModel(vibe, product);
   if (sellType === 'In Person') return ['Facebook', 'Instagram'];
+  const kindSocial = KIND_SOCIAL[vibeKind(vibe)];
+  if (kindSocial) return kindSocial;
   if (model === 'digital') return ['TikTok', 'Instagram'];
   if (model === 'service') return ['Instagram', 'Facebook'];
   return ['TikTok', 'Instagram'];
@@ -232,7 +270,7 @@ export function derivePricing(budget: string) {
 
 // ── Smart Pricing Strategy Detection ──
 export interface PricingStrategy {
-  type: 'digital' | 'service' | 'lowcost-bundling' | 'midrange-tiered' | 'curated' | 'generic';
+  type: 'digital' | 'service' | 'lowcost-bundling' | 'midrange-tiered' | 'curated' | 'generic' | 'dropship' | 'aiservice' | 'creator';
   description: string;
   strategy: string;
   entry: string;
@@ -243,6 +281,80 @@ export interface PricingStrategy {
 
 export function getPricingStrategy(vibe: string, budget: string, product: string, customer: string): PricingStrategy {
   const model = inferBusinessModel(vibe, product);
+  const kind = vibeKind(vibe);
+
+  if (kind === 'dropship') {
+    return {
+      type: 'dropship',
+      description: 'Dropshipping and Print on Demand Pricing',
+      strategy: 'Your price has to cover the product, shipping, payment fees, returns and your ad costs, and still leave profit. Work backwards from your costs instead of copying what others charge.',
+      entry: '$15–$30 (small items, add-ons, low risk first buy)',
+      core: '$35–$70 (your hero product, aim for at least 30% profit after all costs)',
+      premium: '$80–$150 (bundles and sets that raise your average order)',
+      teachingPoints: [
+        'Add up product cost, shipping, payment fees and a refund buffer BEFORE you set a price',
+        'Aim for a profit of at least 30% after ad costs, or the store cannot grow',
+        'Bundles and sets raise your order size without raising your ad cost',
+        'Free shipping built into the price converts better than a separate shipping fee',
+        'Print on demand has lower margins than hand sourced products, so price for the design and the niche',
+      ],
+    };
+  }
+
+  if (kind === 'aiservice') {
+    return {
+      type: 'aiservice',
+      description: 'AI Service Pricing: Setup plus Monthly',
+      strategy: 'Charge a one-time setup fee for the build and a monthly fee for upkeep and support. The monthly fee is what makes this a real business. Price for the problem solved, not your hours.',
+      entry: '$300–$800 (small pilot or single automation setup)',
+      core: '$1,000–$2,500 (setup, plus $200–$500 per month care. Most clients land here)',
+      premium: '$3,000–$6,000+ (setup, plus $500–$1,500 per month for multi-step systems or several locations)',
+      teachingPoints: [
+        'Setup plus monthly is the standard model. Do not do one-off builds with no support',
+        'Never price by the hour. Price by the problem you remove',
+        'Start with a small pilot, then offer the monthly plan once it works',
+        'Include a clear scope: what you set up, what you support and what costs extra',
+        'Keep a buffer for tool price changes in your monthly fee',
+      ],
+    };
+  }
+
+  if (kind === 'creator') {
+    return {
+      type: 'creator',
+      description: 'UGC and Creator Pricing',
+      strategy: 'UGC is priced per video and per right to use it. Affiliate income is a bonus on top, not a plan on its own. Charge more when a brand wants to run your video as an ad.',
+      entry: '$75–$150 (per video, for first clients while you build your portfolio)',
+      core: '$150–$350 (per video, or $400–$900 for a 3 video pack)',
+      premium: '$500–$1,500+ (packages with extra usage rights, raw footage or ad use)',
+      teachingPoints: [
+        'Charge for the video AND for how the brand will use it (organic vs paid ads)',
+        'Never give away raw footage or unlimited rights for a small fee',
+        'Raise your price after every 3 happy clients',
+        'Affiliate income is unpredictable. Treat it as a bonus, not your rent',
+        'Always agree on the number of videos, edits, rights and payment date in writing first',
+      ],
+    };
+  }
+
+  if (kind === 'courses') {
+    return {
+      type: 'digital',
+      description: 'Course, Coaching and Membership Pricing',
+      strategy: 'Price for the result, not the number of videos. Memberships are priced monthly and need ongoing value. Coaching is priced by outcome and access to you.',
+      entry: '$19–$47 (mini workshop or starter lesson)',
+      core: '$97–$297 (course, or $19–$49 per month for a membership)',
+      premium: '$497–$1,500+ (course plus coaching or group calls)',
+      teachingPoints: [
+        'Start with a mini workshop to prove people will pay before you build a big course',
+        'Memberships need a reason to stay: new content, community or live calls every month',
+        'Price for the result you help them reach, not hours of video',
+        'Add one live or personal element at the top tier. It is easy to charge more for access to you',
+        'Offer a payment plan on higher prices',
+      ],
+    };
+  }
+
   // Detect if product is inherently low-cost based on keywords
   const lowCostKeywords = ['sticker', 'pin', 'button', 'bookmark', 'postcard', 'print', 'digital', 'template', 'ebook', 'guide', 'printable', 'badge', 'patch', 'download', 'small'];
   const productLower = (product || '').toLowerCase();
@@ -372,6 +484,12 @@ export function platformReason(p: string, product: string): string {
     'Google Business Profile': `A free Google Business Profile puts you in local search results instantly — when someone nearby searches for ${product}, you show up.`,
     'Bark.com': `Bark.com connects service providers with people actively hiring. Low cost, low risk, and a great source of first clients.`,
     'Facebook Marketplace': `Facebook Marketplace has massive local reach with zero selling fees — perfect for moving physical, curated, or resale products fast.`,
+    'Shopify': `Shopify gives you a store that is fully yours, with checkout, shipping settings and room to grow. Pair it with a dropshipping app or print on demand for ${product} so you never hold stock.`,
+    'TikTok Shop': `TikTok Shop lets people buy without leaving the app. For ${product}, a short video that shows it in use can turn into a sale in the same scroll.`,
+    'LinkedIn': `LinkedIn is where small business owners read about tools that save them time. For ${product}, one helpful post a day and personal messages to local owners is enough to start.`,
+    'TikTok Shop Affiliate': `TikTok Shop Affiliate lets you earn a commission when you share products you really use. Honest videos in one niche build trust, and trust is what gets people to click.`,
+    'Skool': `Skool is built for communities and courses in one place, so your members learn, talk and stay. A good fit for ${product} when you want a monthly membership.`,
+    'Amazon KDP': `Amazon KDP prints and sells your book for you with no upfront cost. Good for guides, workbooks and journals around ${product}.`,
     'Local events': `Local markets and pop-ups put your product directly in front of ready-to-spend buyers and build instant personal trust.`,
     'Farmers markets': `Farmers markets attract buyers who actively value handmade, local, and quality — your ideal customer is already in the room.`,
   };
@@ -396,6 +514,8 @@ export function generateNames(prod: string, aes: string, cust: string, displayNa
 
 // ── Derive all computed values from answers ──
 export interface DerivedData {
+  vibeLabel: string;
+  vibeKind: VibeKind;
   topPlatforms: string[];
   social: string[];
   priceHint: string;
@@ -514,7 +634,9 @@ export function applyThemePreset(p: ThemePreset | null) {
 }
 
 export function derive(a: Record<string, string>): DerivedData {
-  const vibe = cleanAnswer(a.vibe), sell = cleanAnswer(a.sellType), budget = cleanAnswer(a.budget);
+  const vibeLabel = cleanAnswer(a.vibe), sell = cleanAnswer(a.sellType), budget = cleanAnswer(a.budget);
+  const kind = vibeKind(vibeLabel);
+  const vibe = baseVibe(vibeLabel);
   const aesthetic = cleanAnswer(a.aesthetic, strategicPlaceholder('aesthetic'));
   const customer = cleanAnswer(a.customer, strategicPlaceholder('customer'));
   const product = cleanAnswer(a.product, strategicPlaceholder('product'));
@@ -527,10 +649,10 @@ export function derive(a: Record<string, string>): DerivedData {
   const name = cleanAnswer(a.firstName, 'You').split(' ')[0] || 'You';
   const brand = cleanAnswer(a.brandName) || null;
 
-  const topPlatforms = derivePlatforms(vibe, sell, product);
-  const social = deriveSocial(sell, vibe, product);
+  const topPlatforms = derivePlatforms(vibeLabel, sell, product);
+  const social = deriveSocial(sell, vibeLabel, product);
   const pricing = derivePricing(budget);
-  const brandId = getBrandIdentity(aesthetic, vibe, budget, customer, product);
+  const brandId = getBrandIdentity(aesthetic, vibeLabel, budget, customer, product);
 
   const mission = brand
     ? `${brand} exists to bring ${product} to ${customer} — ${productDetails ? `specifically ${productDetails}, ` : ''}with intention, quality, and a brand they'll remember.`
@@ -703,6 +825,83 @@ export function derive(a: Record<string, string>): DerivedData {
     ? `Source small batches of ${product} that all share one through-line — colour, era, or story. ${customer} buy a curator's eye, not random inventory.`
     : `Make a small first run of ${product} — six to twelve pieces is plenty. ${budget === 'Under $50' ? 'Materials should be sourced locally and photographed against your real workspace, not a backdrop.' : 'Put a third of your budget into materials and packaging — first impressions on unboxing drive repeat orders.'}`;
 
+  // ── Business-type specific overrides (newer types get their own wording) ──
+  const kindCopy: Partial<Record<VibeKind, {
+    tiers: typeof tierLabels;
+    marketplace: string;
+    strategy: string;
+    frame: string;
+    pillar2: string;
+    hook: string; value: string; cta: string;
+    script: string;
+  }>> = {
+    dropship: {
+      tiers: {
+        entry: 'Test Product', core: 'Hero Product', premium: 'Bundle or Set',
+        entryDesc: `A low-risk first buy that lets ${customer} try your store without a big commitment.`,
+        coreDesc: `Your best product with at least 30% profit after all costs. Most ${customer} buy this one.`,
+        premiumDesc: `Sets and bundles raise your order size without raising your ad cost.`,
+      },
+      marketplace: `Dropshipping and print on demand win when one clear niche meets one clear product. These platforms give you a store and traffic, and you never hold stock.`,
+      strategy: `Pick one narrow niche and test 3 to 5 products before you commit. Order samples yourself, check real delivery times, and work out your profit after product, shipping, fees and ads. ${budget === 'Under $50' ? 'With a small budget, use free videos to find a winner BEFORE you spend on ads.' : 'Set a small test budget you can afford to lose and only spend it on products that already get views.'}`,
+      frame: 'a product made for them, delivered with honest shipping times',
+      pillar2: `Show ${customer} the problem your product solves and a real use of it. Videos that teach or show a "before and after" get saved and shared.`,
+      hook: `Since your customers are ${customer}, use this hook: "If you are tired of [problem], this is the one thing that finally helped."`,
+      value: `A clear fix for one problem, with honest delivery times and easy returns.`,
+      cta: `Tap the link to see it. Delivery time and returns are written right on the page. ♥`,
+      script: `Hey [Name]! I just opened a little store with ${product} for ${customer}. I thought of you because [reason]. Would you take a look and tell me honestly what you think? [link]`,
+    },
+    aiservice: {
+      tiers: {
+        entry: 'Pilot Setup', core: 'Setup + Monthly Care', premium: 'Full System',
+        entryDesc: `A small first project that proves the value to ${customer} with low risk.`,
+        coreDesc: `Setup plus monthly support. This is the offer that builds recurring income.`,
+        premiumDesc: `A multi-step system or several locations, with more support.`,
+      },
+      marketplace: `AI services sell through trust and demos, not through marketplaces. These channels put you in front of the owners who need the help.`,
+      strategy: `Pick one business type and one problem, and sell a solved result, not a tool. Build one 2-minute demo you can show. ${isStartingZero ? 'Without an audience, your first clients come from personal messages and a free or discounted pilot.' : 'Your audience can be your first pilot clients. Offer them a pilot in exchange for honest feedback and a testimonial.'}`,
+      frame: 'AI that quietly handles the boring parts of their business',
+      pillar2: `Teach ${customer} one small thing they can do with AI today. Show a real before and after. Owners want proof, not hype.`,
+      hook: `Since your customers are ${customer}, use this hook: "What if [problem] just handled itself, even after hours?"`,
+      value: `A working setup you can see in action, with support after it goes live, so you are not left alone with the tech.`,
+      cta: `Want to see a 2 minute demo? DM me "demo" and I will send it over.`,
+      script: `Hi [Name]! I help [business type] set up AI that [specific job], so they stop losing customers. Could I show you a 2 minute demo this week? No tech knowledge needed.`,
+    },
+    aiproduct: {
+      tiers: {
+        entry: 'Starter Pack', core: 'Core Pack', premium: 'Full Bundle',
+        entryDesc: `A small, cheap first product so ${customer} can try your style.`,
+        coreDesc: `Your main product, edited by hand and made for ONE specific buyer.`,
+        premiumDesc: `The full collection, with bonuses and commercial use if it applies.`,
+      },
+      marketplace: `Products made with AI sell best where buyers already search for downloads. Keep your niche narrow and your previews clear.`,
+      strategy: `Make ONE specific product for ONE specific buyer, and edit it by hand. ${productDetails ? `Use this as your angle: ${productDetails}. ` : ''}AI makes the first draft fast, but your taste and editing are what people pay for. Tell buyers honestly that AI helped make it.`,
+      frame: 'a product made fast with AI and finished with real care',
+      pillar2: `Show ${customer} how you make it and how to use it. A screen recording of it in use is the best content you can post.`,
+      hook: `Since your customers are ${customer}, use this hook: "This would take hours to make. Here it is, ready to use today."`,
+      value: `Instant access to something already made, checked and ready to use.`,
+      cta: `Grab it now: instant download, link in bio. ♥`,
+      script: `Hey [Name]! I made ${product} for ${customer}. It was made with AI and edited by me. It is ready to use as soon as you buy it. Here is the link: [link]. Would love to know what you think!`,
+    },
+    creator: {
+      tiers: {
+        entry: 'Starter Video', core: 'Video Pack', premium: 'Pack + Usage Rights',
+        entryDesc: `One video at a fair first price, so you get your first testimonial.`,
+        coreDesc: `A pack of 3 videos. Brands like buying in a set.`,
+        premiumDesc: `A pack with extra usage rights, raw footage or the right to run it as an ad.`,
+      },
+      marketplace: `Creators earn by pitching brands directly and by sharing honest affiliate links. These two places are where to start.`,
+      strategy: `Pick one niche and make 3 great videos before you pitch anyone. ${isStartingZero ? 'You do not need a big audience for UGC. Brands pay for the video, not your followers.' : 'Your audience helps your affiliate links, and your videos help your UGC pitches.'} Always disclose links and gifts, and agree on rights and payment in writing.`,
+      frame: 'honest, real recommendations from someone who actually uses it',
+      pillar2: `Share one honest tip about ${product}, including what you do NOT like. Honest content builds trust, and trust earns clicks.`,
+      hook: `Since your customers are ${customer}, use this hook: "I tried [product] for [time]. Here is the honest result."`,
+      value: `Real people, real use, and clear disclosure. No scripts and no pretending.`,
+      cta: `Link in bio (affiliate link, disclosed). Want a video made for your brand? DM me "UGC".`,
+      script: `Hi [Name]! I make short, honest videos for brands in [niche]. I made one about [product] you can see here: [link]. Would you like me to make 1 to 3 for you? My starter pack is [price].`,
+    },
+  };
+  const kc = kindCopy[kind];
+
   // ── Audience + urgency-shaped 90-day phases ──
   const monthPlans = (() => {
     const fast = urgency === 'This week' || urgency === 'This month';
@@ -737,7 +936,7 @@ export function derive(a: Record<string, string>): DerivedData {
     'Handmade / Physical': 'something handmade with real care',
   };
   const adj = aestheticAdj[aesthetic] || aestheticAdj['Soft & feminine'];
-  const frame = vibeFrame[vibe] || `${product}`;
+  const frame = kc?.frame || vibeFrame[vibe] || `${product}`;
   const executiveSummary = brand
     ? `${brand} is built for ${customer.toLowerCase()} who want ${frame}${productDetails ? `, especially ${productDetails}` : ''} — and want it to feel ${adj} from the very first look.`
     : `Your business is built for ${customer.toLowerCase()} who want ${frame}${productDetails ? `, especially ${productDetails}` : ''} — and want it to feel ${adj} from the very first look.`;
@@ -754,16 +953,19 @@ export function derive(a: Record<string, string>): DerivedData {
   // ── EXECUTION POWERHOUSE: Get actionable content ──
   // Note: Pass currentRoom from the Room component context when rendering
   // For now, use 'r01' as default for results page context
-  const executionContent = getExecutionContent(vibe, aesthetic, 'r01');
+  const executionContent = getExecutionContent(vibeLabel, aesthetic, 'r01');
 
   return {
+    vibeLabel, vibeKind: kind,
     topPlatforms, social, priceHint: pricing.hint, priceEntry: pricing.entry,
     priceCore: pricing.core, pricePrem: pricing.premium, mission, brandId,
     blockerNote: blockerNote[blocker] || 'You have everything you need to start.',
-    expNote, urgencyNote, pillar2, launchPlan, w1Static, w2Static,
-    staticScript, todayAction, promise, name, brand, aesthetic, customer, product,
-    productDetails, audience, currentStatus, successGoal, urgency, blocker, vibe, budget, salesScript, threePostStrategy,
-    themePreset, tierLabels, marketplaceIntro, productStrategy, monthPlans,
+    expNote, urgencyNote, pillar2: kc?.pillar2 ?? pillar2, launchPlan, w1Static, w2Static,
+    staticScript: kc?.script ?? staticScript, todayAction, promise, name, brand, aesthetic, customer, product,
+    productDetails, audience, currentStatus, successGoal, urgency, blocker, vibe, budget,
+    salesScript: kc ? { hook: kc.hook, value: kc.value, cta: kc.cta } : salesScript, threePostStrategy,
+    themePreset, tierLabels: kc?.tiers ?? tierLabels, marketplaceIntro: kc?.marketplace ?? marketplaceIntro,
+    productStrategy: kc?.strategy ?? productStrategy, monthPlans,
     executiveSummary, missionLine, setupStageNote: setupStageNote[currentStatus] || setupStageNote['Just an idea'], successGoalNote, executionContent,
   };
 }

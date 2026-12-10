@@ -3,6 +3,7 @@ import { Shield, Lock, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { playClick } from '@/lib/sounds';
 import { derive, getPrioritizedQuickWins } from '@/lib/quiz-helpers';
+import { baseVibe } from '@/lib/vibe';
 
 interface FirstSaleRoomProps {
   answers: Record<string, string>;
@@ -15,7 +16,7 @@ interface FirstSaleRoomProps {
 export default function FirstSaleRoom({ answers, aiResults, topPlatforms, social, displayName }: FirstSaleRoomProps) {
   const fs = aiResults?.firstSale;
   const product = answers.product || 'your product';
-  const vibe = answers.vibe || '';
+  const vibe = baseVibe(answers.vibe || '');
   const urgency = answers.urgency || '';
   const blocker = answers.blocker || '';
   const d = derive(answers);
@@ -55,6 +56,7 @@ export default function FirstSaleRoom({ answers, aiResults, topPlatforms, social
   // ── Personalized First Message by Business Type ──
   const personalizedScript = (() => {
     if (fs?.firstClientScript) return fs.firstClientScript;
+    if (['dropship', 'aiservice', 'aiproduct', 'creator'].includes(d.vibeKind)) return d.staticScript;
     if (vibe === 'Digital products') {
       return `Hey [Name]! I've just launched something I've been working on — ${product}. It's instant access, no shipping, no waiting — you can start using it the moment you grab it. I thought of you because [reason]. Here's the link: [link]. Would love to know what you think! ♥`;
     }
